@@ -2,8 +2,11 @@ mhackingCallback = {}
 showHelp = false
 helpTimer = 0
 helpCycle = 4000
+local isHelpLoopRunning = false
 
 function show()
+    if isHelpLoopRunning then return end
+    isHelpLoopRunning = true
     CreateThread(function()
         while true do
             Wait(0)
@@ -16,11 +19,12 @@ function show()
                     helpTimer = GetGameTimer()+helpCycle
                 end
                 if IsEntityDead(PlayerPedId()) then
-                    nuiMsg = {}
+                    local nuiMsg = {}
                     nuiMsg.fail = true
                     SendNUIMessage(nuiMsg)
                 end
             else
+                isHelpLoopRunning = false
                 break
             end
         end
@@ -34,14 +38,14 @@ function showHelpText(s)
 end
 
 AddEventHandler('mhacking:show', function()
-    nuiMsg = {}
+    local nuiMsg = {}
     nuiMsg.show = true
     SendNUIMessage(nuiMsg)
     SetNuiFocus(true, false)
 end)
 
 AddEventHandler('mhacking:hide', function()
-    nuiMsg = {}
+    local nuiMsg = {}
     nuiMsg.show = false
     SendNUIMessage(nuiMsg)
     SetNuiFocus(false, false)
@@ -50,7 +54,7 @@ end)
 
 AddEventHandler('mhacking:start', function(solutionlength, duration, callback)
     mhackingCallback = callback
-    nuiMsg = {}
+    local nuiMsg = {}
     nuiMsg.s = solutionlength
     nuiMsg.d = duration
     nuiMsg.start = true
@@ -60,7 +64,7 @@ AddEventHandler('mhacking:start', function(solutionlength, duration, callback)
 end)
 
 AddEventHandler('mhacking:setmessage', function(msg)
-    nuiMsg = {}
+    local nuiMsg = {}
     nuiMsg.displayMsg = msg
     SendNUIMessage(nuiMsg)
 end)
